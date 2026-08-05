@@ -3,21 +3,31 @@
 /* ---------------------------------------------------------------------------
  * ResumeAI design system
  *
- * Tailwind v4 is CSS-first: design tokens are declared here in `@theme` and
- * Tailwind generates the utilities from them (`bg-ink-900`, `text-brand-400`,
- * `animate-fade-up`). This replaces tailwind.config.js entirely — one source of
- * truth for the visual language, versioned alongside the styles that use it.
+ * Tailwind v4 is CSS-first: design tokens live here in `@theme` and Tailwind
+ * generates the utilities from them. This replaces tailwind.config.js entirely.
+ *
+ * THEMING: colours are declared *semantically* (page, card, ink, muted, line)
+ * rather than literally (ink-950, slate-400). Components reference the role,
+ * and the theme decides the value. Swapping light/dark is then a matter of
+ * redefining a dozen variables in one place instead of adding a `dark:` variant
+ * to several hundred class names.
  * ------------------------------------------------------------------------- */
 @theme {
-  /* Surfaces — near-black navy, layered for depth */
-  --color-ink-950: #05070e;
-  --color-ink-900: #0a0d18;
-  --color-ink-850: #0e1220;
-  --color-ink-800: #141a2c;
-  --color-ink-700: #1d2540;
-  --color-ink-600: #2a3557;
+  /* Semantic surface + text roles. Values below are the DARK theme defaults;
+     [data-theme='light'] overrides them further down. */
+  --color-page: #05070e;
+  --color-elevated: #0e1220;
+  --color-sunken: #0a0d18;
 
-  /* Brand — blue accent */
+  --color-ink: #f8fafc; /* primary text */
+  --color-muted: #94a3b8; /* secondary text */
+  --color-faint: #64748b; /* tertiary text, captions */
+  --color-ghost: #475569; /* placeholders */
+
+  --color-line: #1e2740; /* default border */
+  --color-line-strong: #2a3557;
+
+  /* Brand — identical in both themes so the product keeps its identity */
   --color-brand-300: #93c5fd;
   --color-brand-400: #60a5fa;
   --color-brand-500: #3b82f6;
@@ -34,7 +44,62 @@
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.35s ease-out both;
   --animate-scale-in: scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+/* ---------------------------------------------------------------------------
+ * Theme definitions
+ *
+ * Non-token values (glass fills, glows, shadows) are plain custom properties
+ * because they carry alpha and are consumed by component classes, not by
+ * generated utilities.
+ * ------------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --glass-bg: rgb(255 255 255 / 0.04);
+  --glass-bg-hover: rgb(255 255 255 / 0.07);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-border-hover: rgb(59 130 246 / 0.4);
+  --glass-shadow: 0 8px 40px -12px rgb(59 130 246 / 0.35);
+
+  --field-bg: rgb(255 255 255 / 0.05);
+  --field-bg-focus: rgb(255 255 255 / 0.07);
+
+  --ambient-1: rgb(37 99 235 / 0.16);
+  --ambient-2: rgb(99 102 241 / 0.12);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-page: #ffffff;
+  --color-elevated: #ffffff;
+  --color-sunken: #fafafa;
+
+  --color-ink: #09090b;
+  --color-muted: #52525b;
+  --color-faint: #71717a;
+  --color-ghost: #a1a1aa;
+
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+
+  /* Cards read as clean white panels lifted off the page by a hairline border
+     and a soft shadow, rather than by a translucent fill. */
+  --glass-bg: #ffffff;
+  --glass-bg-hover: #ffffff;
+  --glass-border: #e4e4e7;
+  --glass-border-hover: rgb(37 99 235 / 0.45);
+  --glass-shadow: 0 10px 30px -12px rgb(9 9 11 / 0.18);
+  /* A hairline lift at rest — on white, borders alone read as flat. */
+  --glass-shadow-rest: 0 1px 2px rgb(9 9 11 / 0.05);
+
+  --field-bg: #fafafa;
+  --field-bg-focus: #ffffff;
+
+  --ambient-1: rgb(37 99 235 / 0.07);
+  --ambient-2: rgb(99 102 241 / 0.05);
 }
 
 @keyframes fade-up {
@@ -68,42 +133,33 @@
   }
 }
 
-@keyframes shimmer {
-  from {
-    background-position: -200% 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
-}
-
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background-color: var(--color-page);
   }
 
   body {
-    @apply bg-ink-950 font-sans text-slate-300 antialiased;
-    /* Ambient brand glow — set on body so it survives route changes. */
+    @apply bg-page font-sans text-muted antialiased;
     background-image:
-      radial-gradient(60rem 40rem at 15% -10%, rgb(37 99 235 / 0.16), transparent 60%),
-      radial-gradient(45rem 35rem at 90% 0%, rgb(99 102 241 / 0.12), transparent 55%);
+      radial-gradient(60rem 40rem at 15% -10%, var(--ambient-1), transparent 60%),
+      radial-gradient(45rem 35rem at 90% 0%, var(--ambient-2), transparent 55%);
     background-attachment: fixed;
   }
 
   ::selection {
-    @apply bg-brand-500/30 text-white;
+    @apply bg-brand-500/30;
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    @apply outline-brand-400 outline-2 outline-offset-2;
+    @apply outline-brand-500 outline-2 outline-offset-2;
   }
 
-  /* Firefox */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-ink-600) transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -112,26 +168,79 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-ink-700;
+    @apply rounded-full bg-line;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-ink-600;
+    @apply bg-line-strong;
+  }
+
+  /**
+   * Theme cross-fade.
+   *
+   * Transitions are enabled only while `.theme-switching` is present — added by
+   * the theme provider for the length of the swap, then removed. Leaving them
+   * on permanently would put a 400ms lag on every ordinary hover.
+   */
+  .theme-switching,
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition:
+      background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      fill 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-delay: 0ms !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switching,
+    .theme-switching *,
+    .theme-switching *::before,
+    .theme-switching *::after {
+      transition: none !important;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
 @layer components {
-  /* Glassmorphic card — the core surface of the whole product. */
+  /* Core surface of the whole product. */
   .glass {
-    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-rest, none);
+    @apply backdrop-blur-xl;
   }
 
   .glass-hover {
-    @apply transition-all duration-300 hover:border-brand-500/40 hover:bg-white/[0.07] hover:shadow-[0_8px_40px_-12px_rgb(59_130_246_/_0.35)];
+    @apply transition-all duration-300;
+  }
+
+  .glass-hover:hover {
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow);
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-white via-brand-300 to-brand-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-brand-400 bg-clip-text text-transparent;
+  }
+
+  /* Text inputs, selects and textareas. */
+  .field {
+    background-color: var(--field-bg);
+    @apply w-full rounded-xl border border-line text-ink placeholder-ghost transition;
+  }
+
+  .field:focus {
+    background-color: var(--field-bg-focus);
+    @apply border-brand-500/50 outline-none;
   }
 }
 

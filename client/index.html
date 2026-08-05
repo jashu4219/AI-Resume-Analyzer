@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,26 @@
       content="ResumeAI — optimize your resume against any job description with AI-powered ATS analysis."
     />
     <title>ResumeAI — AI Resume Analyzer</title>
+    <script>
+      /**
+       * Resolve the theme before first paint.
+       *
+       * This runs synchronously in <head>, ahead of any rendering, so a
+       * light-mode user never sees a black flash while the JS bundle loads.
+       * Deliberately dependency-free and inline — a separate file would be
+       * another round trip and reintroduce the flash it exists to prevent.
+       */
+      (function () {
+        try {
+          var stored = localStorage.getItem('resumeai.theme');
+          var prefersLight =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          document.documentElement.dataset.theme = stored || (prefersLight ? 'light' : 'dark');
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

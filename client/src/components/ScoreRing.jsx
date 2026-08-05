@@ -35,7 +35,7 @@ export function ScoreRing({ score = 0, size = 132, strokeWidth = 10, showLabel =
           cy={size / 2}
           r={radius}
           strokeWidth={strokeWidth}
-          className="stroke-white/10"
+          className="stroke-line"
           fill="none"
         />
         <circle
@@ -57,7 +57,7 @@ export function ScoreRing({ score = 0, size = 132, strokeWidth = 10, showLabel =
           {score}
         </span>
         {showLabel && (
-          <span className="text-[10px] font-medium tracking-widest text-slate-500 uppercase">
+          <span className="text-[10px] font-medium tracking-widest text-faint uppercase">
             ATS Score
           </span>
         )}

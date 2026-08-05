@@ -146,10 +146,10 @@ export default function Analyzer() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
       <header className="mb-10">
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Resume Analyzer
         </h1>
-        <p className="mt-3 text-slate-400">
+        <p className="mt-3 text-muted">
           Upload your resume and paste the job description. You will get an ATS score, missing
           skills and specific rewrites in seconds.
         </p>
@@ -158,8 +158,8 @@ export default function Analyzer() {
       <form onSubmit={onSubmit} className="space-y-6">
         {/* Upload */}
         <div className="glass rounded-2xl p-6">
-          <label className="mb-3 block text-sm font-semibold text-white">
-            Resume <span className="font-normal text-slate-500">(PDF, max 5 MB)</span>
+          <label className="mb-3 block text-sm font-semibold text-ink">
+            Resume <span className="font-normal text-faint">(PDF, max 5 MB)</span>
           </label>
 
           {file ? (
@@ -168,8 +168,8 @@ export default function Analyzer() {
                 <FileTextIcon />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-white">{file.name}</p>
-                <p className="text-sm text-slate-400">{formatBytes(file.size)}</p>
+                <p className="truncate font-medium text-ink">{file.name}</p>
+                <p className="text-sm text-muted">{formatBytes(file.size)}</p>
               </div>
               <button
                 type="button"
@@ -178,7 +178,7 @@ export default function Analyzer() {
                   if (inputRef.current) inputRef.current.value = '';
                 }}
                 aria-label="Remove file"
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-2 text-muted transition hover:bg-line hover:text-ink"
               >
                 <CloseIcon />
               </button>
@@ -203,16 +203,16 @@ export default function Analyzer() {
               className={`flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition ${
                 dragging
                   ? 'border-brand-400 bg-brand-500/10'
-                  : 'border-white/15 hover:border-brand-500/50 hover:bg-white/[0.03]'
+                  : 'border-line-strong hover:border-brand-500/50 hover:bg-[var(--field-bg)]'
               }`}
             >
-              <span className="rounded-2xl border border-white/10 bg-white/5 p-4 text-brand-400">
+              <span className="rounded-2xl border border-line bg-[var(--field-bg)] p-4 text-brand-400">
                 <UploadIcon className="h-6 w-6" />
               </span>
-              <p className="mt-4 font-medium text-white">
+              <p className="mt-4 font-medium text-ink">
                 Drop your resume here, or <span className="text-brand-400">browse</span>
               </p>
-              <p className="mt-1 text-sm text-slate-500">Text-based PDF only · Max 5 MB</p>
+              <p className="mt-1 text-sm text-faint">Text-based PDF only · Max 5 MB</p>
             </div>
           )}
 
@@ -228,8 +228,8 @@ export default function Analyzer() {
         {/* Job details */}
         <div className="glass space-y-5 rounded-2xl p-6">
           <div>
-            <label htmlFor="jobTitle" className="mb-2 block text-sm font-semibold text-white">
-              Job title <span className="font-normal text-slate-500">(optional)</span>
+            <label htmlFor="jobTitle" className="mb-2 block text-sm font-semibold text-ink">
+              Job title <span className="font-normal text-faint">(optional)</span>
             </label>
             <input
               id="jobTitle"
@@ -238,18 +238,18 @@ export default function Analyzer() {
               onChange={(event) => setJobTitle(event.target.value)}
               placeholder="Senior Frontend Engineer"
               maxLength={200}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-600 transition focus:border-brand-500/50 focus:bg-white/[0.07] focus:outline-none"
+              className="w-full rounded-xl border border-line bg-[var(--field-bg)] px-4 py-3 text-ink placeholder-ghost transition focus:border-brand-500/50 focus:bg-[var(--field-bg-focus)] focus:outline-none"
             />
           </div>
 
           <div>
             <div className="mb-2 flex items-baseline justify-between">
-              <label htmlFor="jobDescription" className="text-sm font-semibold text-white">
+              <label htmlFor="jobDescription" className="text-sm font-semibold text-ink">
                 Job description
               </label>
               <span
                 className={`text-xs tabular-nums ${
-                  jobDescription.trim().length >= MIN_JD_CHARS ? 'text-slate-500' : 'text-amber-500'
+                  jobDescription.trim().length >= MIN_JD_CHARS ? 'text-faint' : 'text-amber-500'
                 }`}
               >
                 {jobDescription.trim().length} / {MIN_JD_CHARS} min
@@ -262,7 +262,7 @@ export default function Analyzer() {
               rows={10}
               maxLength={20_000}
               placeholder="Paste the full job posting here — responsibilities, requirements and preferred qualifications. The more complete it is, the more accurate your analysis."
-              className="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 leading-relaxed text-white placeholder-slate-600 transition focus:border-brand-500/50 focus:bg-white/[0.07] focus:outline-none"
+              className="w-full resize-y rounded-xl border border-line bg-[var(--field-bg)] px-4 py-3 leading-relaxed text-ink placeholder-ghost transition focus:border-brand-500/50 focus:bg-[var(--field-bg-focus)] focus:outline-none"
             />
           </div>
         </div>
@@ -291,7 +291,7 @@ export default function Analyzer() {
             <button
               type="button"
               onClick={reset}
-              className="rounded-xl border border-white/10 px-6 py-3.5 font-medium text-slate-300 transition hover:bg-white/5"
+              className="rounded-xl border border-line px-6 py-3.5 font-medium text-muted transition hover:bg-[var(--field-bg)]"
             >
               Start over
             </button>
@@ -299,7 +299,7 @@ export default function Analyzer() {
         </div>
 
         {loading && (
-          <p className="animate-fade-in text-center text-sm text-slate-500">
+          <p className="animate-fade-in text-center text-sm text-faint">
             {PROGRESS_STAGES[stage]}
           </p>
         )}
@@ -308,7 +308,7 @@ export default function Analyzer() {
       {result && (
         <div ref={resultRef} className="animate-fade-up mt-14 scroll-mt-24">
           <div className="mb-6 flex items-center justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight text-white">Your analysis</h2>
+            <h2 className="text-2xl font-semibold tracking-tight text-ink">Your analysis</h2>
             <Link
               to="/dashboard"
               className="text-sm font-medium text-brand-400 transition hover:text-brand-300"

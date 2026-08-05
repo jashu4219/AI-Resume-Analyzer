@@ -12,14 +12,14 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={busy ? undefined : onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm leading-relaxed text-slate-400">{message}</p>
+      <p className="text-sm leading-relaxed text-muted">{message}</p>
 
       <div className="mt-8 flex justify-end gap-3">
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
-          className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 disabled:opacity-50"
+          className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-muted transition hover:bg-[var(--field-bg)] disabled:opacity-50"
         >
           Cancel
         </button>

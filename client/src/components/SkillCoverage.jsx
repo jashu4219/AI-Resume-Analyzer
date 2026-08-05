@@ -15,16 +15,16 @@ export function SkillCoverage({ matched = [], missing = [] }) {
   return (
     <div className="glass rounded-2xl p-5">
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h4 className="text-sm font-semibold tracking-wide text-slate-300 uppercase">
+        <h4 className="text-sm font-semibold tracking-wide text-muted uppercase">
           Skill Coverage
         </h4>
-        <span className="text-sm font-medium text-slate-400">
+        <span className="text-sm font-medium text-muted">
           <span className="text-emerald-400">{matched.length}</span> of {total} required skills
         </span>
       </div>
 
       <div
-        className="flex h-3 w-full overflow-hidden rounded-full bg-white/5"
+        className="flex h-3 w-full overflow-hidden rounded-full bg-[var(--field-bg)]"
         role="img"
         aria-label={`${matchedPct}% of required skills are covered by this resume`}
       >
@@ -35,7 +35,7 @@ export function SkillCoverage({ matched = [], missing = [] }) {
         <div className="h-full flex-1 bg-rose-500/40" />
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+      <div className="mt-3 flex items-center justify-between text-xs text-faint">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           Covered ({matchedPct}%)

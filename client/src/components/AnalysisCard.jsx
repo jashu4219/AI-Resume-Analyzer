@@ -23,15 +23,15 @@ export function AnalysisCard({ analysis, onOpen, onDelete }) {
         <ScoreRing score={analysis.atsScore} size={64} strokeWidth={6} showLabel={false} />
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate pr-8 font-semibold text-white transition group-hover:text-brand-300">
+          <h3 className="truncate pr-8 font-semibold text-ink transition group-hover:text-brand-300">
             {prettifyFileName(analysis.resumeName)}
           </h3>
 
-          <p className="mt-0.5 truncate text-sm text-slate-400">
+          <p className="mt-0.5 truncate text-sm text-muted">
             {analysis.jobTitle || 'Untitled role'}
           </p>
 
-          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-500">
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-faint">
             {analysis.summary}
           </p>
 
@@ -40,11 +40,11 @@ export function AnalysisCard({ analysis, onOpen, onDelete }) {
               {tone.label}
             </span>
             {missingCount > 0 && (
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-slate-400">
+              <span className="rounded-full border border-line bg-[var(--field-bg)] px-2 py-0.5 text-muted">
                 {missingCount} skill{missingCount === 1 ? '' : 's'} missing
               </span>
             )}
-            <span className="ml-auto text-slate-500">{formatRelativeTime(analysis.createdAt)}</span>
+            <span className="ml-auto text-faint">{formatRelativeTime(analysis.createdAt)}</span>
           </div>
         </div>
       </button>
@@ -53,7 +53,7 @@ export function AnalysisCard({ analysis, onOpen, onDelete }) {
         type="button"
         onClick={() => onDelete(analysis)}
         aria-label={`Delete analysis for ${prettifyFileName(analysis.resumeName)}`}
-        className="absolute top-4 right-4 rounded-lg p-2 text-slate-500 opacity-0 transition hover:bg-rose-500/15 hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute top-4 right-4 rounded-lg p-2 text-faint opacity-0 transition hover:bg-rose-500/15 hover:text-rose-400 focus-visible:opacity-100 group-hover:opacity-100"
       >
         <TrashIcon className="h-4 w-4" />
       </button>

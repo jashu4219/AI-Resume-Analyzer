@@ -27,10 +27,10 @@ export function AnalysisModal({ analysis, open, onClose }) {
 
       {analysis?.jobDescription && (
         <details className="glass mt-6 rounded-2xl p-5">
-          <summary className="cursor-pointer text-sm font-semibold tracking-wide text-slate-300 uppercase select-none">
+          <summary className="cursor-pointer text-sm font-semibold tracking-wide text-muted uppercase select-none">
             Job Description
           </summary>
-          <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-400">
+          <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-muted">
             {analysis.jobDescription}
           </p>
         </details>

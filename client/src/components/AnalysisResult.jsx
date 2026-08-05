@@ -29,7 +29,7 @@ export function AnalysisResult({ analysis }) {
           >
             {tone.label}
           </span>
-          <p className="mt-3 leading-relaxed text-slate-300">
+          <p className="mt-3 leading-relaxed text-muted">
             {analysis.summary || 'No summary was returned for this analysis.'}
           </p>
         </div>
@@ -79,14 +79,14 @@ export function AnalysisResult({ analysis }) {
 function SkillPanel({ title, icon: IconComponent, accent, items = [], pillClass, emptyText }) {
   return (
     <div className="glass rounded-2xl p-5">
-      <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
+      <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-muted uppercase">
         <IconComponent className={`h-4 w-4 ${accent}`} />
         {title}
-        <span className="ml-auto text-xs font-normal text-slate-500">{items.length}</span>
+        <span className="ml-auto text-xs font-normal text-faint">{items.length}</span>
       </h4>
 
       {items.length === 0 ? (
-        <p className="text-sm text-slate-500">{emptyText}</p>
+        <p className="text-sm text-faint">{emptyText}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {items.map((skill) => (
@@ -108,13 +108,13 @@ function InsightPanel({ title, icon: IconComponent, accent, markerClass, items =
 
   return (
     <div className="glass rounded-2xl p-5">
-      <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-slate-300 uppercase">
+      <h4 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-wide text-muted uppercase">
         <IconComponent className={`h-4 w-4 ${accent}`} />
         {title}
       </h4>
       <ul className="space-y-3">
         {items.map((item, index) => (
-          <li key={index} className="flex gap-3 text-sm leading-relaxed text-slate-300">
+          <li key={index} className="flex gap-3 text-sm leading-relaxed text-muted">
             <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${markerClass}`} />
             {item}
           </li>

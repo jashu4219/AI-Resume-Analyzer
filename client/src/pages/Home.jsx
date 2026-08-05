@@ -5,7 +5,6 @@ import {
   FileTextIcon,
   LayersIcon,
   ShieldIcon,
-  SparklesIcon,
   TargetIcon,
   TrendingUpIcon,
   ZapIcon,
@@ -61,25 +60,17 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 pt-20 pb-24 sm:px-6 lg:px-8 lg:pt-28">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="animate-fade-up glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm text-slate-300">
-              <SparklesIcon className="h-4 w-4 text-brand-400" />
-              Powered by Llama 3.1 on Groq
-            </span>
-
-            <h1 className="animate-fade-up mt-8 text-4xl leading-[1.1] font-semibold tracking-tight text-white sm:text-6xl">
-              Stop guessing why you
+            {/* Capped at 5xl: with the badge and sub-paragraph removed, a 6xl
+                headline left the hero looking like a mostly-empty screen. */}
+            <h1 className="animate-fade-up text-3xl leading-[1.15] font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              Want to see your ATS score?
               <br />
-              <span className="gradient-text">never hear back.</span>
+              <span className="gradient-text">Have your resume analyzed.</span>
             </h1>
 
-            <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">
-              ResumeAI reads your resume the way an applicant tracking system does, scores it against
-              the job you actually want, and tells you precisely what to fix.
-            </p>
-
-            <div className="animate-fade-up mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/analyzer"
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 font-semibold text-white shadow-xl shadow-brand-600/25 transition hover:bg-brand-500 sm:w-auto"
@@ -89,13 +80,13 @@ export default function Home() {
               </Link>
               <Link
                 to="/dashboard"
-                className="glass glass-hover inline-flex w-full items-center justify-center rounded-xl px-6 py-3.5 font-medium text-white sm:w-auto"
+                className="glass glass-hover inline-flex w-full items-center justify-center rounded-xl px-6 py-3.5 font-medium text-ink sm:w-auto"
               >
                 View dashboard
               </Link>
             </div>
 
-            <p className="mt-5 text-sm text-slate-500">No sign-up required · PDF only · Free</p>
+            <p className="mt-5 text-sm text-faint">No sign-up required · PDF only · Free</p>
           </div>
         </div>
       </section>
@@ -105,8 +96,8 @@ export default function Home() {
         <div className="glass grid gap-8 rounded-3xl px-8 py-10 sm:grid-cols-3">
           {STATS.map((stat) => (
             <div key={stat.label} className="text-center">
-              <p className="text-4xl font-semibold tracking-tight text-white">{stat.value}</p>
-              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-slate-400">
+              <p className="text-4xl font-semibold tracking-tight text-ink">{stat.value}</p>
+              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-muted">
                 {stat.label}
               </p>
             </div>
@@ -117,10 +108,10 @@ export default function Home() {
       {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Everything you need to get past the filter
           </h2>
-          <p className="mt-4 text-slate-400">
+          <p className="mt-4 text-muted">
             Built on the signals that actually decide whether a human ever sees your resume.
           </p>
         </div>
@@ -128,11 +119,11 @@ export default function Home() {
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature) => (
             <article key={feature.title} className="glass glass-hover rounded-2xl p-6">
-              <span className="inline-flex rounded-xl border border-white/10 bg-white/5 p-3 text-brand-400">
+              <span className="inline-flex rounded-xl border border-line bg-[var(--field-bg)] p-3 text-brand-400">
                 <feature.icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 font-semibold text-white">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{feature.body}</p>
+              <h3 className="mt-5 font-semibold text-ink">{feature.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{feature.body}</p>
             </article>
           ))}
         </div>
@@ -141,7 +132,7 @@ export default function Home() {
       {/* How it works */}
       <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Three steps. Under a minute.
           </h2>
         </div>
@@ -150,8 +141,8 @@ export default function Home() {
           {STEPS.map((item) => (
             <div key={item.step} className="glass rounded-2xl p-6">
               <span className="font-mono text-sm font-semibold text-brand-400">{item.step}</span>
-              <h3 className="mt-3 font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</p>
+              <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
             </div>
           ))}
         </div>
@@ -168,10 +159,10 @@ export default function Home() {
             }}
           />
           <div className="relative">
-            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Your next application deserves better odds.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-slate-400">
+            <p className="mx-auto mt-4 max-w-xl text-muted">
               Upload a resume, paste a job description, and see your score in seconds.
             </p>
             <Link

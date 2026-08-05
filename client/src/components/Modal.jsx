@@ -71,7 +71,7 @@ export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'ma
       aria-label={title}
     >
       <div
-        className="animate-fade-in absolute inset-0 bg-ink-950/80 backdrop-blur-sm"
+        className="animate-fade-in absolute inset-0 bg-page/80 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -79,18 +79,18 @@ export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'ma
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`animate-scale-in glass relative flex max-h-[92vh] w-full flex-col rounded-t-3xl sm:rounded-3xl ${maxWidth} bg-ink-900/95 shadow-2xl outline-none`}
+        className={`animate-scale-in glass relative flex max-h-[92vh] w-full flex-col rounded-t-3xl sm:rounded-3xl ${maxWidth} bg-elevated/95 shadow-2xl outline-none`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-white">{title}</h2>
-            {subtitle && <p className="mt-1 truncate text-sm text-slate-400">{subtitle}</p>}
+            <h2 className="truncate text-lg font-semibold text-ink">{title}</h2>
+            {subtitle && <p className="mt-1 truncate text-sm text-muted">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-muted transition hover:bg-line hover:text-ink"
           >
             <CloseIcon />
           </button>

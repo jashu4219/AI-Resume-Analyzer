@@ -129,8 +129,8 @@ export default function Dashboard() {
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Dashboard</h1>
-          <p className="mt-3 text-slate-400">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Dashboard</h1>
+          <p className="mt-3 text-muted">
             Every analysis you have run, searchable and scored.
           </p>
         </div>
@@ -170,18 +170,18 @@ export default function Dashboard() {
       {/* Controls */}
       <div className="glass mb-6 flex flex-col gap-3 rounded-2xl p-4 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-faint" />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by resume, role or job description..."
             aria-label="Search analyses"
-            className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pr-4 pl-10 text-sm text-white placeholder-slate-600 transition focus:border-brand-500/50 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-[var(--field-bg)] py-2.5 pr-4 pl-10 text-sm text-ink placeholder-ghost transition focus:border-brand-500/50 focus:outline-none"
           />
         </div>
 
-        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl border border-line bg-[var(--field-bg)] p-1">
           {SCORE_FILTERS.map((option) => (
             <button
               key={option.value}
@@ -190,7 +190,7 @@ export default function Dashboard() {
               className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                 scoreFilter === option.value
                   ? 'bg-brand-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {option.label}
@@ -202,10 +202,10 @@ export default function Dashboard() {
           value={sort}
           onChange={(event) => setSort(event.target.value)}
           aria-label="Sort analyses"
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white transition focus:border-brand-500/50 focus:outline-none"
+          className="rounded-xl border border-line bg-[var(--field-bg)] px-3 py-2.5 text-sm text-ink transition focus:border-brand-500/50 focus:outline-none"
         >
           {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value} className="bg-ink-900">
+            <option key={option.value} value={option.value} className="bg-elevated">
               {option.label}
             </option>
           ))}
@@ -246,7 +246,7 @@ export default function Dashboard() {
                   setSearch('');
                   setScoreFilter('all');
                 }}
-                className="rounded-xl border border-white/10 px-5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/5"
+                className="rounded-xl border border-line px-5 py-2.5 text-sm font-medium text-muted transition hover:bg-[var(--field-bg)]"
               >
                 Clear filters
               </button>
@@ -279,18 +279,18 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={page === 1}
-                className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 disabled:opacity-40"
+                className="rounded-xl border border-line px-4 py-2 text-sm font-medium text-muted transition hover:bg-[var(--field-bg)] disabled:opacity-40"
               >
                 Previous
               </button>
-              <span className="text-sm text-slate-500">
+              <span className="text-sm text-faint">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <button
                 type="button"
                 onClick={() => setPage((current) => current + 1)}
                 disabled={!pagination.hasMore}
-                className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 disabled:opacity-40"
+                className="rounded-xl border border-line px-4 py-2 text-sm font-medium text-muted transition hover:bg-[var(--field-bg)] disabled:opacity-40"
               >
                 Next
               </button>

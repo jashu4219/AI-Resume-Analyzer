@@ -16,8 +16,8 @@ export function AuthShell({ title, subtitle, error, onSubmit, submitting, submit
         <span className="inline-flex rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-3 shadow-lg shadow-brand-600/25">
           <SparklesIcon className="h-6 w-6 text-white" />
         </span>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">{title}</h1>
-        <p className="mt-2 text-slate-400">{subtitle}</p>
+        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-ink">{title}</h1>
+        <p className="mt-2 text-muted">{subtitle}</p>
       </div>
 
       <div className="glass rounded-2xl p-6">
@@ -45,7 +45,7 @@ export function AuthShell({ title, subtitle, error, onSubmit, submitting, submit
         </form>
       </div>
 
-      <p className="mt-6 text-center text-sm text-slate-500">{footer}</p>
+      <p className="mt-6 text-center text-sm text-faint">{footer}</p>
     </section>
   );
 }
@@ -54,7 +54,7 @@ export function AuthShell({ title, subtitle, error, onSubmit, submitting, submit
 export function AuthField({ id, label, type = 'text', value, onChange, placeholder, autoComplete, hint, error }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-300">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-muted">
         {label}
       </label>
       <input
@@ -67,8 +67,8 @@ export function AuthField({ id, label, type = 'text', value, onChange, placehold
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`w-full rounded-xl border bg-white/5 px-4 py-3 text-white placeholder-slate-600 transition focus:bg-white/[0.07] focus:outline-none ${
-          error ? 'border-rose-500/50' : 'border-white/10 focus:border-brand-500/50'
+        className={`w-full rounded-xl border bg-[var(--field-bg)] px-4 py-3 text-ink placeholder-ghost transition focus:bg-[var(--field-bg-focus)] focus:outline-none ${
+          error ? 'border-rose-500/50' : 'border-line focus:border-brand-500/50'
         }`}
       />
       {error ? (
@@ -76,7 +76,7 @@ export function AuthField({ id, label, type = 'text', value, onChange, placehold
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-xs text-slate-500">
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-faint">
           {hint}
         </p>
       ) : null}

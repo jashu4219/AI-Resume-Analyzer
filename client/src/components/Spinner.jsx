@@ -17,11 +17,11 @@ export function SkeletonCard() {
   return (
     <div className="glass rounded-2xl p-5">
       <div className="flex items-start gap-4">
-        <div className="h-14 w-14 shrink-0 rounded-full bg-white/5" />
+        <div className="h-14 w-14 shrink-0 rounded-full bg-[var(--field-bg)]" />
         <div className="flex-1 space-y-3">
-          <div className="h-4 w-2/3 rounded bg-white/5" />
-          <div className="h-3 w-1/3 rounded bg-white/5" />
-          <div className="h-3 w-full rounded bg-white/5" />
+          <div className="h-4 w-2/3 rounded bg-[var(--field-bg)]" />
+          <div className="h-3 w-1/3 rounded bg-[var(--field-bg)]" />
+          <div className="h-3 w-full rounded bg-[var(--field-bg)]" />
         </div>
       </div>
     </div>
