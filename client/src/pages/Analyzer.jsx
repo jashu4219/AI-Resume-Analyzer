@@ -126,7 +126,8 @@ export default function Analyzer() {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
       );
     } catch (requestError) {
-      if (requestError.name === 'AbortError') return;
+      // Cancelled by unmount or a resubmit — not something to show the user.
+      if (requestError.code === 'CANCELLED') return;
       setError(requestError.message || 'Analysis failed. Please try again.');
     } finally {
       setLoading(false);

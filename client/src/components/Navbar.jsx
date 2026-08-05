@@ -1,18 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
+import { useAuth } from '../hooks/useAuth.js';
 import { CloseIcon, MenuIcon, SparklesIcon } from './icons.jsx';
 
-const LINKS = [
+const PUBLIC_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/analyzer', label: 'Analyzer' },
-  { to: '/dashboard', label: 'Dashboard' },
 ];
+
+/** Only meaningful once signed in — the route is guarded. */
+const PRIVATE_LINKS = [{ to: '/dashboard', label: 'Dashboard' }];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const links = isAuthenticated ? [...PUBLIC_LINKS, ...PRIVATE_LINKS] : PUBLIC_LINKS;
+
+  function onLogout() {
+    logout();
+    navigate('/', { replace: true });
+  }
 
   /** Solid background only once scrolled, so the hero reads edge-to-edge. */
   useEffect(() => {
@@ -44,7 +56,7 @@ export function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
@@ -61,18 +73,38 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:text-white"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/analyzer"
-            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-500"
-          >
-            Analyze Resume
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <span className="flex items-center gap-2 text-sm text-slate-300">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-600/20 text-xs font-semibold text-brand-300">
+                  {getInitials(user?.name)}
+                </span>
+                <span className="max-w-[10rem] truncate font-medium">{user?.name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:text-white"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition hover:text-white"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-500"
+              >
+                Get started
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -89,7 +121,7 @@ export function Navbar() {
       {menuOpen && (
         <div className="animate-fade-in border-t border-white/10 bg-ink-950/95 backdrop-blur-xl md:hidden">
           <div className="space-y-1 px-4 py-4">
-            {[...LINKS, { to: '/login', label: 'Sign in' }].map((link) => (
+            {links.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -103,15 +135,48 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <Link
-              to="/analyzer"
-              className="mt-2 block rounded-xl bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
-            >
-              Analyze Resume
-            </Link>
+
+            {isAuthenticated ? (
+              <>
+                <p className="px-4 pt-3 pb-1 text-xs tracking-wider text-slate-500 uppercase">
+                  Signed in as {user?.name}
+                </p>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="block w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium text-slate-400 transition hover:bg-white/5"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink
+                  to="/login"
+                  className="block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5"
+                >
+                  Sign in
+                </NavLink>
+                <Link
+                  to="/signup"
+                  className="mt-2 block rounded-xl bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
     </header>
   );
+}
+
+/** "Jaswanth Reddy" -> "JR". Falls back to a neutral glyph for odd names. */
+function getInitials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) return '·';
+
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }

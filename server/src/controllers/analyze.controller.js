@@ -40,6 +40,8 @@ export const createAnalysis = asyncHandler(async (req, res) => {
 
   try {
     saved = await Analysis.create({
+      // Stamps ownership when the caller is signed in; null for anonymous use.
+      userId: req.user?._id ?? null,
       resumeName: file.originalname,
       jobTitle,
       jobDescription,

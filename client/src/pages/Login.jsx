@@ -1,78 +1,78 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import { AlertIcon, SparklesIcon } from '../components/icons.jsx';
+import { AuthField, AuthFooterLink, AuthShell } from '../components/AuthForm.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 
-/**
- * Placeholder sign-in screen.
- *
- * The form is intentionally inert — it is deliberately NOT wired to any
- * endpoint, because a login box that appears to work but does not authenticate
- * teaches users to trust a control that offers no protection. It ships disabled
- * until real auth lands (Phase 2), with the data model already carrying the
- * nullable `userId` it will scope against.
- */
 export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  /**
+   * Where to land after signing in.
+   *
+   * ProtectedRoute stores the page the user was originally trying to reach, so
+   * a deep link survives the detour through login instead of always dumping
+   * them on the dashboard.
+   */
+  const redirectTo = location.state?.from?.pathname ?? '/dashboard';
+
+  async function onSubmit(event) {
+    event.preventDefault();
+
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError('');
+
+    try {
+      await login({ email: email.trim(), password });
+      // `replace` keeps /login out of history, so Back does not return here.
+      navigate(redirectTo, { replace: true });
+    } catch (requestError) {
+      setError(requestError.message || 'Could not sign you in. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <section className="mx-auto flex max-w-md flex-col px-4 py-20 sm:px-6">
-      <div className="mb-8 text-center">
-        <span className="inline-flex rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-3 shadow-lg shadow-brand-600/25">
-          <SparklesIcon className="h-6 w-6 text-white" />
-        </span>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">Welcome back</h1>
-        <p className="mt-2 text-slate-400">Sign in to sync your analyses across devices.</p>
-      </div>
-
-      <div className="glass rounded-2xl p-6">
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-300">
-          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            Accounts are not live yet. ResumeAI currently works without an account — your analyses
-            are saved and available on the dashboard.
-          </span>
-        </div>
-
-        <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-300">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              disabled
-              placeholder="you@example.com"
-              className="w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-600 opacity-60"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-300">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              disabled
-              placeholder="••••••••"
-              className="w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-600 opacity-60"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled
-            className="w-full cursor-not-allowed rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white opacity-40"
-          >
-            Sign in
-          </button>
-        </form>
-      </div>
-
-      <p className="mt-6 text-center text-sm text-slate-500">
-        <Link to="/analyzer" className="font-medium text-brand-400 transition hover:text-brand-300">
-          Continue without an account →
-        </Link>
-      </p>
-    </section>
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to see your saved analyses."
+      error={error}
+      onSubmit={onSubmit}
+      submitting={submitting}
+      submitLabel="Sign in"
+      footer={<AuthFooterLink prompt="New to ResumeAI?" to="/signup" label="Create an account" />}
+    >
+      <AuthField
+        id="email"
+        label="Email"
+        type="email"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        placeholder="you@example.com"
+        autoComplete="email"
+      />
+      <AuthField
+        id="password"
+        label="Password"
+        type="password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        placeholder="••••••••"
+        autoComplete="current-password"
+      />
+    </AuthShell>
   );
 }

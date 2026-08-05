@@ -48,18 +48,42 @@ origin.
 
 ## API
 
-| Method   | Route                | Purpose                                                  |
-| -------- | -------------------- | -------------------------------------------------------- |
-| `GET`    | `/api/health`        | Liveness probe                                            |
-| `POST`   | `/api/analyze`       | multipart: `resume` (PDF), `jobDescription`, `jobTitle?`  |
-| `GET`    | `/api/history`       | `search`, `sort`, `minScore`, `maxScore`, `page`, `limit` |
-| `GET`    | `/api/history/stats` | Aggregate totals for the dashboard                        |
-| `GET`    | `/api/history/:id`   | One analysis                                              |
-| `DELETE` | `/api/history/:id`   | Remove an analysis                                        |
+| Method   | Route                | Auth     | Purpose                                                   |
+| -------- | -------------------- | -------- | --------------------------------------------------------- |
+| `GET`    | `/api/health`        | —        | Liveness probe                                             |
+| `POST`   | `/api/auth/register` | —        | `name`, `email`, `password` → user + access token          |
+| `POST`   | `/api/auth/login`    | —        | `email`, `password` → user + access token                  |
+| `GET`    | `/api/auth/me`       | required | Current user                                               |
+| `POST`   | `/api/analyze`       | optional | multipart: `resume` (PDF), `jobDescription`, `jobTitle?`   |
+| `GET`    | `/api/history`       | optional | `search`, `sort`, `minScore`, `maxScore`, `page`, `limit`  |
+| `GET`    | `/api/history/stats` | optional | Aggregate totals for the dashboard                         |
+| `GET`    | `/api/history/:id`   | optional | One analysis                                               |
+| `DELETE` | `/api/history/:id`   | optional | Remove an analysis                                         |
 
 Every response uses one envelope: `{ success, data }` or `{ success: false, error: { message, code } }`.
 
+Authenticate by sending `Authorization: Bearer <token>`.
+
+**Auth = optional** means the route serves both signed-in and anonymous callers. With a token,
+records are stamped with the user id and every read is scoped to that user. Without one, the caller
+uses the shared anonymous (`userId: null`) pool. A token that is present but invalid or expired is
+always rejected — it is never silently downgraded to anonymous.
+
+> **Before production:** anonymous analyses share one bucket, so any anonymous visitor can read and
+> delete any other anonymous visitor's records. Swap `optionalAuth` for `requireAuth` on the five
+> analysis routes in `server/src/routes/index.js` once the client sends tokens.
+
 ## Architecture notes
+
+**Client authentication.** `AuthProvider` holds the session; the token persists in localStorage and
+the user object is always re-fetched from `/auth/me` rather than cached, so a stale name or a
+deleted account cannot linger in the UI. An axios request interceptor attaches the bearer token and
+a response interceptor tears the session down on a 401 from anywhere except the login and register
+endpoints. `ProtectedRoute` guards `/dashboard` and waits for the stored token to be validated
+before deciding, which is what stops a hard refresh from bouncing a valid session to `/login`.
+
+Route guards are a UX control, not a security boundary — the API authorizes every request
+independently of what the client chooses to render.
 
 **Structured analysis storage.** `Analysis` persists `atsScore`, `matchedSkills[]`,
 `missingSkills[]`, `strengths[]` and `improvements[]` as real fields rather than one opaque blob.

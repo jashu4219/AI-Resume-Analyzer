@@ -48,6 +48,16 @@ export function errorHandler(error, req, res, next) {
     statusCode = 400;
     code = 'INVALID_ID';
     message = 'That record id is not valid.';
+  } else if (error?.code === 11000) {
+    // Unique index violation. In practice this is always a duplicate signup,
+    // and it is a race the application layer cannot prevent on its own: two
+    // concurrent registrations both pass an existence check, and only the
+    // index stops the second one.
+    statusCode = 409;
+    code = 'DUPLICATE_KEY';
+    message = Object.keys(error.keyPattern ?? {}).includes('email')
+      ? 'An account with that email already exists.'
+      : 'That record already exists.';
   }
 
   if (statusCode >= 500) {

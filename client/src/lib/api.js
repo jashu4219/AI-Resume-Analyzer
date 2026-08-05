@@ -1,13 +1,18 @@
+import axios from 'axios';
+
+import { clearToken, getToken, notifyUnauthorized } from './session.js';
+
 /**
  * Single HTTP boundary for the app.
  *
- * Every network call goes through here so error shape, base URL and JSON
- * handling are defined exactly once. Components never touch `fetch` directly —
- * which is what will make adding auth headers (Phase 2) a one-line change.
+ * Every network call goes through this instance, so the base URL, the auth
+ * header, and the error shape are each defined exactly once. Components never
+ * touch axios or fetch directly.
  */
 const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
-const url = (path) => `${BASE_URL}/api${path}`;
+/** Endpoints where a 401 is an expected answer, not a dead session. */
+const CREDENTIAL_ENDPOINTS = ['/auth/login', '/auth/register'];
 
 export class ApiError extends Error {
   constructor(message, { status, code } = {}) {
@@ -18,38 +23,100 @@ export class ApiError extends Error {
   }
 }
 
-async function handleResponse(response) {
-  let payload = null;
+const client = axios.create({
+  baseURL: `${BASE_URL}/api`,
+  // Generous: a cold Groq call plus PDF parsing can legitimately take a while.
+  timeout: 60_000,
+});
 
-  try {
-    payload = await response.json();
-  } catch {
-    // Non-JSON response (proxy error, gateway timeout, HTML error page).
+/**
+ * Request interceptor — attach the bearer token.
+ *
+ * Reading from storage per request (rather than caching it at module load)
+ * means a login or logout in another tab is picked up immediately.
+ */
+client.interceptors.request.use((config) => {
+  const token = getToken();
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-  if (!response.ok) {
-    throw new ApiError(payload?.error?.message || `Request failed (${response.status})`, {
-      status: response.status,
-      code: payload?.error?.code,
-    });
-  }
+  return config;
+});
 
-  return payload;
-}
+/**
+ * Response interceptor — unwrap the envelope, normalize every failure.
+ *
+ * Success returns `response.data` directly, so callers work with
+ * `{ success, data, pagination }` instead of the axios wrapper.
+ */
+client.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(new ApiError('Request cancelled.', { code: 'CANCELLED' }));
+    }
 
-/** Turns a network-level failure into the same ApiError shape as an HTTP error. */
-async function request(path, options = {}) {
-  try {
-    const response = await fetch(url(path), options);
-    return await handleResponse(response);
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new ApiError(
-      'Could not reach the server. Check that the API is running and try again.',
-      { code: 'NETWORK_ERROR' },
+    if (error.code === 'ECONNABORTED') {
+      return Promise.reject(
+        new ApiError('That took too long and timed out. Please try again.', { code: 'TIMEOUT' }),
+      );
+    }
+
+    const { response, config } = error;
+
+    if (!response) {
+      return Promise.reject(
+        new ApiError('Could not reach the server. Check that the API is running and try again.', {
+          code: 'NETWORK_ERROR',
+        }),
+      );
+    }
+
+    const status = response.status;
+    const payload = response.data;
+
+    /**
+     * A 401 anywhere except the credential endpoints means our stored token is
+     * no longer good — expired, revoked, or the account was deleted. Drop it
+     * and let the auth context tear the session down, so the user is not left
+     * clicking through a UI that will fail every request.
+     *
+     * Login and register are excluded: a 401 there just means "wrong password",
+     * and logging the user out over it would be nonsense.
+     */
+    const isCredentialCall = CREDENTIAL_ENDPOINTS.some((path) => config?.url?.includes(path));
+
+    if (status === 401 && !isCredentialCall) {
+      clearToken();
+      notifyUnauthorized();
+    }
+
+    return Promise.reject(
+      new ApiError(payload?.error?.message || `Request failed (${status})`, {
+        status,
+        code: payload?.error?.code,
+      }),
     );
-  }
+  },
+);
+
+/* ------------------------------------------------------------------ auth -- */
+
+export function registerUser({ name, email, password }) {
+  return client.post('/auth/register', { name, email, password });
 }
+
+export function loginUser({ email, password }) {
+  return client.post('/auth/login', { email, password });
+}
+
+export function fetchCurrentUser() {
+  return client.get('/auth/me');
+}
+
+/* -------------------------------------------------------------- analysis -- */
 
 /**
  * @param {{ file: File, jobDescription: string, jobTitle?: string, signal?: AbortSignal }} input
@@ -60,27 +127,38 @@ export function analyzeResume({ file, jobDescription, jobTitle = '', signal }) {
   formData.append('jobDescription', jobDescription);
   formData.append('jobTitle', jobTitle);
 
-  // No Content-Type header — the browser must set the multipart boundary.
-  return request('/analyze', { method: 'POST', body: formData, signal });
+  // No explicit Content-Type: axios must set the multipart boundary itself.
+  return client.post('/analyze', formData, { signal });
 }
 
-export function fetchHistory({ search = '', sort = 'newest', minScore, maxScore, page = 1, limit = 12 } = {}) {
-  const params = new URLSearchParams({ sort, page: String(page), limit: String(limit) });
-  if (search) params.set('search', search);
-  if (Number.isFinite(minScore)) params.set('minScore', String(minScore));
-  if (Number.isFinite(maxScore)) params.set('maxScore', String(maxScore));
-
-  return request(`/history?${params.toString()}`);
+export function fetchHistory({
+  search = '',
+  sort = 'newest',
+  minScore,
+  maxScore,
+  page = 1,
+  limit = 12,
+} = {}) {
+  return client.get('/history', {
+    params: {
+      sort,
+      page,
+      limit,
+      ...(search ? { search } : {}),
+      ...(Number.isFinite(minScore) ? { minScore } : {}),
+      ...(Number.isFinite(maxScore) ? { maxScore } : {}),
+    },
+  });
 }
 
 export function fetchStats() {
-  return request('/history/stats');
+  return client.get('/history/stats');
 }
 
 export function fetchAnalysis(id) {
-  return request(`/history/${id}`);
+  return client.get(`/history/${id}`);
 }
 
 export function deleteAnalysis(id) {
-  return request(`/history/${id}`, { method: 'DELETE' });
+  return client.delete(`/history/${id}`);
 }
