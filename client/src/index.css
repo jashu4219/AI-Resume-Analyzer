@@ -44,6 +44,8 @@
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.35s ease-out both;
   --animate-scale-in: scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scan-line: scan-line 1.4s ease-in-out infinite alternate;
+  --animate-drop-in: drop-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ---------------------------------------------------------------------------
@@ -85,12 +87,21 @@
   --color-line: #e4e4e7;
   --color-line-strong: #d4d4d8;
 
+  /* Light theme's accent is ORANGE, not blue. Overriding the brand-* tokens
+     here re-tints every accent (buttons, links, icons, score ring, gradients)
+     for the light theme in one place, while dark mode keeps its blue. */
+  --color-brand-300: #fdba74;
+  --color-brand-400: #fb923c;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+
   /* Cards read as clean white panels lifted off the page by a hairline border
      and a soft shadow, rather than by a translucent fill. */
   --glass-bg: #ffffff;
   --glass-bg-hover: #ffffff;
   --glass-border: #e4e4e7;
-  --glass-border-hover: rgb(37 99 235 / 0.45);
+  --glass-border-hover: rgb(234 88 12 / 0.45);
   --glass-shadow: 0 10px 30px -12px rgb(9 9 11 / 0.18);
   /* A hairline lift at rest — on white, borders alone read as flat. */
   --glass-shadow-rest: 0 1px 2px rgb(9 9 11 / 0.05);
@@ -98,8 +109,8 @@
   --field-bg: #fafafa;
   --field-bg-focus: #ffffff;
 
-  --ambient-1: rgb(37 99 235 / 0.07);
-  --ambient-2: rgb(99 102 241 / 0.05);
+  --ambient-1: rgb(249 115 22 / 0.08);
+  --ambient-2: rgb(251 146 60 / 0.05);
 }
 
 @keyframes fade-up {
@@ -130,6 +141,51 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* Resume document dropping into the upload stage. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Waving hand in the hero greeting. */
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+}
+
+/* Sweeping scan line for the resume demo — travels top to bottom and back. */
+@keyframes scan-line {
+  from {
+    top: 12%;
+  }
+  to {
+    top: 78%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan-line {
+    animation: none;
   }
 }
 

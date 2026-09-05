@@ -1,81 +1,36 @@
 import { Link } from 'react-router-dom';
 
-import {
-  ArrowRightIcon,
-  FileTextIcon,
-  LayersIcon,
-  ShieldIcon,
-  TargetIcon,
-  TrendingUpIcon,
-  ZapIcon,
-} from '../components/icons.jsx';
-
-const FEATURES = [
-  {
-    icon: TargetIcon,
-    title: 'ATS Match Scoring',
-    body: 'Get a 0–100 score for how well your resume matches a specific job — the same signal recruiters screen on.',
-  },
-  {
-    icon: LayersIcon,
-    title: 'Missing Skill Detection',
-    body: 'See exactly which required skills your resume never mentions, so you know what to add before applying.',
-  },
-  {
-    icon: TrendingUpIcon,
-    title: 'Actionable Rewrites',
-    body: 'Concrete line-level suggestions, not generic advice. Every recommendation is something you can act on today.',
-  },
-  {
-    icon: ZapIcon,
-    title: 'Results in Seconds',
-    body: 'Powered by Llama 3.1 on Groq. Full analysis returns faster than you can re-read your own resume.',
-  },
-  {
-    icon: ShieldIcon,
-    title: 'Private by Design',
-    body: 'Your resume is parsed in memory and never written to disk. We store the analysis, not your file.',
-  },
-  {
-    icon: FileTextIcon,
-    title: 'Analysis History',
-    body: 'Every analysis is saved and searchable, so you can track how your resume improves across versions.',
-  },
-];
-
-const STATS = [
-  { value: '98%', label: 'of resumes are screened by ATS software' },
-  { value: '7s', label: 'average recruiter scan time per resume' },
-  { value: '3x', label: 'more interviews from a tailored resume' },
-];
-
-const STEPS = [
-  { step: '01', title: 'Upload your resume', body: 'Drop in any text-based PDF. Parsing happens instantly.' },
-  { step: '02', title: 'Paste the job description', body: 'The full posting — the more detail, the sharper the analysis.' },
-  { step: '03', title: 'Get your report', body: 'Score, missing skills, strengths and rewrites in seconds.' },
-];
+import { ResumeScanDemo } from '../components/ResumeScanDemo.jsx';
+import { ArrowRightIcon, UploadIcon } from '../components/icons.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function Home() {
+  const { user } = useAuth();
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+
   return (
     <>
-      {/* Hero */}
+      {/* Hero — a warm greeting instead of a headline */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16">
-          <div className="mx-auto max-w-3xl text-center">
-            {/* Capped at 5xl: with the badge and sub-paragraph removed, a 6xl
-                headline left the hero looking like a mostly-empty screen. */}
-            <h1 className="animate-fade-up text-3xl leading-[1.15] font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Want to see your ATS score?
-              <br />
-              <span className="gradient-text">Have your resume analyzed.</span>
+        <div className="mx-auto max-w-7xl px-4 pt-16 pb-14 sm:px-6 lg:px-8 lg:pt-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="animate-fade-up text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+              Hi{firstName ? ` ${firstName}` : ''}, welcome{' '}
+              <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_1] motion-reduce:animate-none">
+                👋
+              </span>
             </h1>
+            <p className="animate-fade-up mt-4 text-lg text-muted">
+              Let's see how your resume scores. Upload it with a job description and get your ATS
+              match in seconds.
+            </p>
 
             <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/analyzer"
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 font-semibold text-white shadow-xl shadow-brand-600/25 transition hover:bg-brand-500 sm:w-auto"
               >
-                Analyze my resume free
+                Upload resume
                 <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
@@ -85,67 +40,13 @@ export default function Home() {
                 View dashboard
               </Link>
             </div>
-
-            <p className="mt-5 text-sm text-faint">No sign-up required · PDF only · Free</p>
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="glass grid gap-8 rounded-3xl px-8 py-10 sm:grid-cols-3">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <p className="text-4xl font-semibold tracking-tight text-ink">{stat.value}</p>
-              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-muted">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Everything you need to get past the filter
-          </h2>
-          <p className="mt-4 text-muted">
-            Built on the signals that actually decide whether a human ever sees your resume.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <article key={feature.title} className="glass glass-hover rounded-2xl p-6">
-              <span className="inline-flex rounded-xl border border-line bg-[var(--field-bg)] p-3 text-brand-400">
-                <feature.icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-5 font-semibold text-ink">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{feature.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Three steps. Under a minute.
-          </h2>
-        </div>
-
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {STEPS.map((item) => (
-            <div key={item.step} className="glass rounded-2xl p-6">
-              <span className="font-mono text-sm font-semibold text-brand-400">{item.step}</span>
-              <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
-            </div>
-          ))}
-        </div>
+      {/* How it works — animated demo */}
+      <section className="mx-auto max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8">
+        <ResumeScanDemo />
       </section>
 
       {/* CTA */}
@@ -169,8 +70,8 @@ export default function Home() {
               to="/analyzer"
               className="mt-8 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 font-semibold text-white shadow-xl shadow-brand-600/25 transition hover:bg-brand-500"
             >
-              Get my ATS score
-              <ArrowRightIcon className="h-4 w-4" />
+              <UploadIcon className="h-4 w-4" />
+              Upload resume
             </Link>
           </div>
         </div>

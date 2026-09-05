@@ -19,12 +19,11 @@
        */
       (function () {
         try {
+          // Light is the default; a stored choice always wins.
           var stored = localStorage.getItem('resumeai.theme');
-          var prefersLight =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-          document.documentElement.dataset.theme = stored || (prefersLight ? 'light' : 'dark');
+          document.documentElement.dataset.theme = stored || 'light';
         } catch (error) {
-          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.dataset.theme = 'light';
         }
       })();
     </script>

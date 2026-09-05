@@ -19,11 +19,10 @@ async function start() {
 
   const app = createApp();
 
-  const server = app.listen(env.port, () => {
+  const server = app.listen(env.port, "0.0.0.0", () => {
     console.log(`[boot] ResumeAI API listening on http://localhost:${env.port} (${env.nodeEnv})`);
     console.log(`[boot] model: ${env.groq.model}`);
   });
-
   const shutdown = async (signal) => {
     console.log(`\n[shutdown] received ${signal}, closing gracefully...`);
     server.close(async () => {

@@ -7,8 +7,8 @@ const SWITCH_DURATION = 460;
 
 /** Reads the theme the inline boot script already resolved and applied. */
 function readInitialTheme() {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 /**
@@ -32,26 +32,6 @@ export function ThemeProvider({ children }) {
       // Storage blocked — the theme still applies for this session.
     }
   }, [theme]);
-
-  /**
-   * Follow the OS setting, but only for users who have not chosen explicitly.
-   * Once someone picks a theme, their choice outranks the system.
-   */
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: light)');
-
-    const onChange = (event) => {
-      try {
-        if (window.localStorage.getItem(STORAGE_KEY)) return;
-      } catch {
-        /* fall through and follow the system */
-      }
-      setTheme(event.matches ? 'light' : 'dark');
-    };
-
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
 
   const toggleTheme = useCallback(() => {
     /**
